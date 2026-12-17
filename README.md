@@ -1,97 +1,134 @@
-﻿# Syncfusion® Document SDK Blazor samples   
+# Syncfusion Document SDK Blazor Samples
 
-This repository contains the demos of [Syncfusion Document SDK for Blazor](https://www.syncfusion.com/document-processing). This is the best place to check our document processing libraries to get more insight about the usage of APIs. The Document SDK includes comprehensive file format libraries for creating, manipulating, and converting various document formats, including PDF, Word, Excel, and PowerPoint.
+This repository contains Blazor demos for the [Syncfusion Document SDK for Blazor](https://www.syncfusion.com/document-processing). The Document SDK includes libraries for creating, manipulating, and converting PDF, Word, Excel, and PowerPoint documents.
 
-This section guides you to use the Syncfusion Blazor samples in your applications.
+The repository includes:
 
-* [Requirements to run the demo](#requirements-to-run-the-demo)
-* [How to run the demo](#how-to-run-the-demo)
-* [Blazor Documentation](https://blazor.syncfusion.com/documentation/)
-* [License](#license)
-* [Support and feedback](#support-and-feedback)
+- Blazor Server demos
+- Blazor WebAssembly (WASM) demos
+- Shared samples and assets used by the demos
 
-## Requirements to run the demo
+## Requirements
 
-* [System requirements](https://blazor.syncfusion.com/documentation/system-requirements/)
+Install the .NET SDK that corresponds to the demo you want to run:
 
-* [NET 8 WebAssembly Workload / NET 9 WebAssembly Workload](https://learn.microsoft.com/en-us/aspnet/core/blazor/webassembly-build-tools-and-aot?view=aspnetcore-8.0#net-webassembly-build-tools)
+- [.NET 8](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 9](https://dotnet.microsoft.com/download/dotnet/9.0)
+- [.NET 10](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11](https://dotnet.microsoft.com/download/dotnet/11.0)
 
-* Nodejs Version : [10.24.* or above](https://nodejs.org/download/release/v8.1.0/)
+For general framework requirements, see the [Blazor system requirements](https://blazor.syncfusion.com/documentation/system-requirements/).
 
-## How to run the demo
+## Get the samples
 
-Clone the repository [Download the samples ZIP](../../archive/master.zip). This repository contains Blazor Server demos, Blazor WASM demos, Blazor Web App demos and Blazor MAUI demos project and solution files for .NET 8 and .NET 9. This repository has Common, Blazor Server Demos, Blazor WASM Demos and Blazor Web App demos folders.
-* `Blazor-Server-Demos` folder has solution and project files to run Blazor server demos.
-* `Blazor-WASM-Demos` folder has solution and project files to run Blazor WebAssembly demos.
-* The Common folder contains all the common files (i.e., samples, static web assets, resources) which are applicable for Blazor Server demos, Blazor WASM demos.
+Clone the repository, or [download a ZIP archive](https://github.com/syncfusion/document-sdk-blazor-demos/archive/refs/heads/master.zip).
 
-### Run the demo using .NET CLI
+```powershell
+git clone https://github.com/syncfusion/document-sdk-blazor-demos.git
+cd document-sdk-blazor-demos
+```
 
-* Open the command prompt from the demo's directory.
-* Run the demo using the following command.
-   
-   To run .NET 8 Blazor Server Demos project
-   > `dotnet run --project Blazor-Server-Demos/Blazor_Server_Demos_NET8.csproj`
+## Build and run a demo
 
-   To run .NET 9 Blazor Server Demos project
-   > `dotnet run --project Blazor-Server-Demos/Blazor_Server_Demos_NET9.csproj`
+Open a terminal in the repository root. Restore packages, build the project, and run it using the commands for the selected .NET version and hosting model.
 
-   To run .NET 8 Blazor WASM Demos project
-   > `dotnet run --project Blazor-WASM-Demos/Blazor_WASM_Demos_NET8.csproj`
+### Blazor Server
 
-   To run .NET 9 Blazor WASM Demos project
-   > `dotnet run --project Blazor-WASM-Demos/Blazor_WASM_Demos_NET9.csproj`
+#### .NET 11
 
-### Run the demo using Visual Studio
+```powershell
+dotnet restore ".\Blazor-Server-Demos\Blazor_Server_Demos_NET11.csproj"
+dotnet build ".\Blazor-Server-Demos\Blazor_Server_Demos_NET11.csproj" --no-restore
+dotnet run --project ".\Blazor-Server-Demos\Blazor_Server_Demos_NET11.csproj" --no-restore
+```
 
-* Open the solution file using Visual Studio.
-* Press `Ctrl + F5` to run the demo.
+#### .NET 10
 
-### Run the demo using Visual Studio code
+```powershell
+dotnet restore ".\Blazor-Server-Demos\Blazor_Server_Demos_NET10.csproj"
+dotnet build ".\Blazor-Server-Demos\Blazor_Server_Demos_NET10.csproj" --no-restore
+dotnet run --project ".\Blazor-Server-Demos\Blazor_Server_Demos_NET10.csproj" --no-restore
+```
 
-* Open the Visual Studio code from the demos directory where the project file is present.
+#### .NET 9
 
-    > Ensure the [C# for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csharp) extension is installed in your Visual Studio code before running the Blazor demos.
+```powershell
+dotnet restore ".\Blazor-Server-Demos\Blazor_Server_Demos_NET9.csproj"
+dotnet build ".\Blazor-Server-Demos\Blazor_Server_Demos_NET9.csproj" --no-restore
+dotnet run --project ".\Blazor-Server-Demos\Blazor_Server_Demos_NET9.csproj" --no-restore
+```
 
-* Press `Ctrl + F5` to run the demo.
+#### .NET 8
 
+```powershell
+dotnet restore ".\Blazor-Server-Demos\Blazor_Server_Demos_NET8.csproj"
+dotnet build ".\Blazor-Server-Demos\Blazor_Server_Demos_NET8.csproj" --no-restore
+dotnet run --project ".\Blazor-Server-Demos\Blazor_Server_Demos_NET8.csproj" --no-restore
+```
+
+### Blazor WebAssembly
+
+#### .NET 11
+
+```powershell
+dotnet restore ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET11.csproj"
+dotnet build ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET11.csproj" --no-restore
+dotnet run --project ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET11.csproj" --no-restore
+```
+
+#### .NET 10
+
+```powershell
+dotnet restore ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET10.csproj"
+dotnet build ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET10.csproj" --no-restore
+dotnet run --project ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET10.csproj" --no-restore
+```
+
+#### .NET 9
+
+```powershell
+dotnet restore ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET9.csproj"
+dotnet build ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET9.csproj" --no-restore
+dotnet run --project ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET9.csproj" --no-restore
+```
+
+#### .NET 8
+
+```powershell
+dotnet restore ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET8.csproj"
+dotnet build ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET8.csproj" --no-restore
+dotnet run --project ".\Blazor-WASM-Demos\Blazor_WASM_Demos\Blazor_WASM_Demos_NET8.csproj" --no-restore
+```
+
+After the application starts, open the URL printed by the .NET CLI, such as `http://localhost:5000` or `https://localhost:5001`.
+
+## Run in Visual Studio
+
+1. Open the matching solution file from `Blazor-Server-Demos` or `Blazor-WASM-Demos`.
+2. Select the demo project as the startup project if required.
+3. Press `Ctrl+F5` to run the demo without debugging.
 
 ## Documentation
 
-* [Word (DocIO)](https://help.syncfusion.com/file-formats/docio/create-word-document-in-blazor)
-* [PDF](https://help.syncfusion.com/file-formats/pdf/create-pdf-document-in-blazor)
-* [PowerPoint (Presentation)](https://help.syncfusion.com/file-formats/presentation/create-read-edit-powerpoint-files-in-blazor)
-* [Excel (XlsIO)](https://help.syncfusion.com/file-formats/xlsio/create-read-edit-excel-files-in-blazor-c-sharp)
-            
+- [Word (DocIO)](https://help.syncfusion.com/file-formats/docio/create-word-document-in-blazor)
+- [PDF](https://help.syncfusion.com/file-formats/pdf/create-pdf-document-in-blazor)
+- [PowerPoint (Presentation)](https://help.syncfusion.com/file-formats/presentation/create-read-edit-powerpoint-files-in-blazor)
+- [Excel (XlsIO)](https://help.syncfusion.com/file-formats/xlsio/create-read-edit-excel-files-in-blazor-c-sharp)
 
 ## License
 
-Syncfusion Blazor samples is available under the Syncfusion Essential Studio program, and can be licensed either under the Syncfusion Community License Program or the Syncfusion commercial license.
+Syncfusion Blazor samples are available under the Syncfusion Essential Studio program and can be licensed under the Syncfusion Community License Program or a commercial license.
 
-To be qualified for the Syncfusion Community License Program, you must have gross revenue of less than one (1) million U.S. dollars (USD 1,000,000.00) per year and have less than five (5) developers in your organization, and agree to be bound by Syncfusionâs terms and conditions.
+To qualify for the Syncfusion Community License Program, review the eligibility requirements and terms on the [Syncfusion license page](https://www.syncfusion.com/sales/communitylicense).
 
-Customers who do not qualify for the community license can contact sales@syncfusion.com for commercial licensing options.
+Customers who do not qualify for the community license can contact [sales@syncfusion.com](mailto:sales@syncfusion.com) for commercial licensing options.
 
-You may not use this product without first purchasing a Community License or a Commercial License, as well as agreeing to and complying with Syncfusion's license terms and conditions.
+You may not use this product without purchasing a Community License or a Commercial License and agreeing to the applicable license terms.
 
-The Syncfusion license that contains the terms and conditions can be found at
-[https://www.syncfusion.com/content/downloads/syncfusion_license.pdf](https://www.syncfusion.com/content/downloads/syncfusion_license.pdf)
+The Syncfusion license terms can be found at [https://www.syncfusion.com/content/downloads/syncfusion_license.pdf](https://www.syncfusion.com/content/downloads/syncfusion_license.pdf).
 
 ## Support and feedback
 
-* For any other queries, reach the [Syncfusion support team](https://support.syncfusion.com/) or post the queries through the [community forums](https://www.syncfusion.com/forums?utm_source=github&utm_medium=listing&utm_campaign=blazor-samples).
-
-* To renew the subscription, click [here](https://www.syncfusion.com/sales/products?utm_source=github&utm_medium=listing&utm_campaign=blazor-samples) or contact our sales team at <salessupport@syncfusion.com>.
-
-* Don't see what you need? Please request it in our [feedback portal](https://www.syncfusion.com/feedback/blazor-components).
-
-## See also
-
-* [Blazor Documentation](https://blazor.syncfusion.com/documentation/introduction)
-* [Blazor Components](https://www.syncfusion.com/blazor-components)
-* [Blazor Live Demos - Server](https://blazor.syncfusion.com/demos/)
-* [Blazor Live Demos - WebAssembly](https://blazor.syncfusion.com/wasm/demos/)
-* [Blazor Live Demos - Web app(InteractiveMode Auto) demos](https://blazor.syncfusion.com/webapp/demos/)
-* [Blazor Playground](https://blazorplayground.syncfusion.com/)
-* [Blazor Smart/AI Samples](https://github.com/syncfusion/smart-ai-samples) 
-<p>Copyright © 2001-2026 Syncfusion, Inc. Updated on 2026-11-20 at precisely 05:14:32 EST.</p> 
+- For help, contact the [Syncfusion support team](https://support.syncfusion.com/) or post in the [community forums](https://www.syncfusion.com/forums?utm_source=github&utm_medium=listing&utm_campaign=blazor-samples).
+- To renew a subscription or discuss sales, visit [Syncfusion sales](https://www.syncfusion.com/sales/products?utm_source=github&utm_medium=listing&utm_campaign=blazor-samples) or email [salessupport@syncfusion.com](mailto:salessupport@syncfusion.com).
+- To request a feature, use the [Syncfusion feedback portal](https://www.syncfusion.com/feedback/blazor-components).
