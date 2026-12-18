@@ -1,0 +1,124 @@
+@page "/excel/digital-signature"
+@inject Microsoft.JSInterop.IJSRuntime JS
+@inject HttpClient Http
+@using System.IO
+@using Syncfusion.Blazor.Buttons
+@using Microsoft.AspNetCore.Components.Forms
+@*Hidden:Lines*@
+@using BlazorDemos.Data.FileFormats.XlsIO
+@inherits SampleBaseComponent
+@inject NavigationManager NavigationManager
+@*End:Hidden*@
+
+<SampleDescription>
+    <p>This sample demonstrates how to digitally sign an Excel workbook with a PFX certificate file using the .NET Excel (XlsIO) Library.</p>
+</SampleDescription>
+<ActionDescription>
+    <p>The .NET Excel Library (XlsIO) allows you to secure Excel workbooks by applying digital signatures programmatically to protect content authenticity and integrity.</p>
+    <ul>
+        <li>Digitally sign Excel workbooks using X509 certificates such as .pfx files with private keys.</li>
+        <li>Sign workbooks with XML-DSig or XAdES digital signatures.</li>
+        <li>Add, remove, and verify digital signatures programmatically within your spreadsheet workflows.</li>
+    </ul>
+    <p>More information about the Digital Signature can be found in this <a href="https://help.syncfusion.com/document-processing/excel/excel-library/net/security" target="_blank">documentation</a> section.</p>
+</ActionDescription>
+
+<div class="control-section">
+    <p>Click the button to create and digitally sign an Excel workbook using the .NET Excel (XlsIO) Library. Please note that a valid certificate is required to digitally sign the generated workbook.</p>
+    <div class="row">
+        <label style="font-weight:bold">Signature Standard:</label>
+        <SfRadioButton Label="XML-DSig" Name="SignatureStandard" Value="XML-DSig" @bind-Checked="signatureStandard"></SfRadioButton>
+        <SfRadioButton Label="XAdES" Name="SignatureStandard" Value="XAdES" @bind-Checked="signatureStandard"></SfRadioButton>
+    </div>
+    <div class="row">
+        <b>Sign new Excel workbook</b>
+        <div><SfButton @onclick="CreateAndSign">Create and Sign Excel Workbook</SfButton></div>
+    </div>
+    <div class="row">
+        <b>Sign existing Excel workbook</b>
+        <div>Source: <InputFile OnChange="OnWorkbookSelected" accept=".xlsx" /></div>
+        <div>Certificate: <InputFile OnChange="OnCertificateSelected" accept=".pfx" /></div>
+        <div>Password: <input type="password" class="e-input" @bind="password" /></div>
+        <div>Comment: <input type="text" class="e-input" @bind="comment" /></div>
+        <div><SfButton @onclick="SignExisting">Sign Excel Workbook</SfButton></div>
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <p style="color:#FF0000">@message</p>
+        }
+    </div>
+</div>
+
+<style>
+    .control-section .row {
+        margin: 10px 0;
+    }
+
+    .control-section .row > div + div {
+        margin-top: 12px;
+    }
+</style>
+
+@code {
+    string signatureStandard = "XML-DSig";
+    string password = string.Empty;
+    string comment = string.Empty;
+    string message = string.Empty;
+    const long MaxFileSize = 20 * 1024 * 1024;
+    //Hidden:Lines
+    byte[] workbookBytes;
+    byte[] certificateBytes;
+    //End:Hidden
+
+    /// <summary>
+    /// Creates a new Excel workbook, signs it with the sample certificate and downloads it.
+    /// </summary>
+    public async Task CreateAndSign()
+    {
+        string fileDataPath = NavigationManager.BaseUri + SampleService.WebAssetsPath;
+        byte[] certificate = await Http.GetByteArrayAsync(fileDataPath + "data/xlsio/private-key.pfx");
+        DigitalSignatureService service = new DigitalSignatureService();
+        using MemoryStream stream = service.CreateAndSign(signatureStandard, certificate, "1234");
+        await JS.SaveAs("DigitalSignature.xlsx", stream.ToArray());
+    }
+
+    /// <summary>
+    /// Signs the uploaded Excel workbook with the uploaded certificate and downloads it.
+    /// </summary>
+    public async Task SignExisting()
+    {
+        if (workbookBytes == null || certificateBytes == null || string.IsNullOrEmpty(password))
+        {
+            message = "NOTE: Fill all fields and then sign Excel workbook";
+            return;
+        }
+        message = string.Empty;
+        try
+        {
+            DigitalSignatureService service = new DigitalSignatureService();
+            using MemoryStream input = new MemoryStream(workbookBytes);
+            using MemoryStream stream = service.SignExisting(input, certificateBytes, password, comment, signatureStandard);
+            await JS.SaveAs("DigitalSignature.xlsx", stream.ToArray());
+        }
+        catch (Exception)
+        {
+            message = "Unable to sign the workbook. Check the workbook, the certificate and its password.";
+        }
+    }
+
+    private async Task OnWorkbookSelected(InputFileChangeEventArgs e)
+    {
+        workbookBytes = await ReadFile(e.File);
+    }
+
+    private async Task OnCertificateSelected(InputFileChangeEventArgs e)
+    {
+        certificateBytes = await ReadFile(e.File);
+    }
+
+    private static async Task<byte[]> ReadFile(IBrowserFile file)
+    {
+        using MemoryStream ms = new MemoryStream();
+        await file.OpenReadStream(MaxFileSize).CopyToAsync(ms);
+        return ms.ToArray();
+    }
+}

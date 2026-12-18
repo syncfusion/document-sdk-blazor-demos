@@ -1,0 +1,171 @@
+@page "/word/epub-to-word"
+@inject Microsoft.JSInterop.IJSRuntime JS
+@using System.IO
+@using Microsoft.AspNetCore.Components.Forms
+@using Syncfusion.Blazor.Buttons
+@using BlazorDemos.Data.DocumentProcessing.Word
+@inject HttpClient Http
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@inject NavigationManager NavigationManager
+@*End:Hidden*@
+
+<SampleDescription>
+    <p style="font-size:16px">This sample demonstrates how to convert an EPUB document to a Word document using .NET Word Library (DocIO).</p>
+</SampleDescription>
+<ActionDescription>
+    <p style="font-size:16px">The .NET Word Library (DocIO) supports converting EPUB files to Word documents.</p>
+    <p><ul style="font-size:16px"><li>Import EPUB e-books and preserve their text, formatting, lists, and tables.</li><li>Save the converted document in Word DOCX format.</li></ul></p>
+    <p style="font-size:16px">More information about the supported file formats can be found in this <a href="https://help.syncfusion.com/document-processing/word/word-library/net/support-file-formats" aria-label="documentation section">documentation</a> section.</p>
+</ActionDescription>
+
+<div class="control-section">
+    <p style="font-size:16px">Choose an EPUB document or use the default one, and click the button to convert it to a Word document using the .NET Word Library (DocIO). Please note that Microsoft Word Viewer or Microsoft Word is required to view the resultant Word document.</p>
+
+    <div class="file-upload-section">
+        <InputFile id="epub-file" class="hidden-file-input" OnChange="OnInputFileChange" accept=".epub" />
+        <label class="choose-file-button e-control e-btn" for="epub-file">Choose File</label>
+        <input type="text" class="e-input selected-file-name" readonly value="@selectedFileName" aria-label="Selected file name" />
+    </div>
+
+    <div class="button-section">
+        <div id="button-control">
+            <div class="row">
+                <div>
+                    <SfButton @onclick="ConvertToWord">Convert to Word</SfButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert" style="margin-top:10px;">
+            @errorMessage
+        </div>
+    }
+</div>
+
+<style>
+    .file-upload-section {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    .hidden-file-input {
+        height: 1px;
+        opacity: 0;
+        position: absolute;
+        width: 1px;
+    }
+
+    .choose-file-button {
+        cursor: pointer;
+        display: inline-flex;
+        margin: 0;
+    }
+
+    .choose-file-button:focus-within,
+    .hidden-file-input:focus + .choose-file-button {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+
+    .selected-file-name {
+        max-width: 320px;
+    }
+
+    .control-section .row {
+        margin: 10px 0;
+    }
+</style>
+
+@code {
+    //Hidden:Lines
+    private readonly Dictionary<string, MemoryStream> fileData = new Dictionary<string, MemoryStream>();
+    //End:Hidden
+    private const string defaultFileName = "epub-to-word.epub";
+    private const long maxFileSize = 10 * 1024 * 1024;
+    private string selectedFileName = defaultFileName;
+    private string? uploadedFileName;
+    private string errorMessage = string.Empty;
+
+    /// <summary>
+    /// Read the EPUB document chosen by the user
+    /// </summary>
+    private async Task OnInputFileChange(InputFileChangeEventArgs args)
+    {
+        errorMessage = string.Empty;
+        ClearFileData();
+        uploadedFileName = null;
+        IBrowserFile file = args.File;
+        selectedFileName = file.Name;
+        if (!string.Equals(Path.GetExtension(file.Name), ".epub", StringComparison.OrdinalIgnoreCase))
+        {
+            errorMessage = "Please choose EPUB format document to convert to Word";
+            return;
+        }
+        if (file.Size > maxFileSize)
+        {
+            errorMessage = "The selected file exceeds the maximum allowed size of 10 MB.";
+            selectedFileName = defaultFileName;
+            return;
+        }
+        MemoryStream stream = new MemoryStream();
+        await file.OpenReadStream(maxAllowedSize: maxFileSize).CopyToAsync(stream);
+        stream.Position = 0;
+        fileData.Add(file.Name, stream);
+        uploadedFileName = file.Name;
+    }
+
+    /// <summary>
+    /// Convert the EPUB document to a Word document and download it
+    /// </summary>
+    public async Task ConvertToWord(MouseEventArgs args)
+    {
+        //The error is already displayed when the chosen file has an unsupported extension
+        if (!string.Equals(Path.GetExtension(selectedFileName), ".epub", StringComparison.OrdinalIgnoreCase))
+        {
+            errorMessage = "Please choose EPUB format document to convert to Word";
+            return;
+        }
+        errorMessage = string.Empty;
+        try
+        {
+            await LoadDefaultFile();
+            string inputName = uploadedFileName ?? defaultFileName;
+            EPUBToWordService service = new EPUBToWordService(fileData);
+            using MemoryStream documentStream = service.EPUBToWord(inputName);
+            await JS.SaveAs(Path.GetFileNameWithoutExtension(inputName) + ".docx", documentStream.ToArray());
+        }
+        catch (Exception)
+        {
+            errorMessage = "The input document could not be processed. Could you please email the document to support@syncfusion.com for troubleshooting.";
+        }
+    }
+
+    /// <summary>
+    /// Load the default document when no document is chosen
+    /// </summary>
+    private async Task LoadDefaultFile()
+    {
+        if (fileData.Count == 0 && SampleService?.WebAssetsPath != null)
+        {
+            string fileDataPath = NavigationManager.BaseUri + SampleService.WebAssetsPath;
+            byte[] data = await Http.GetByteArrayAsync(fileDataPath + "data/word/" + defaultFileName);
+            fileData.Add(defaultFileName, new MemoryStream(data));
+        }
+    }
+
+    private void ClearFileData()
+    {
+        foreach (MemoryStream stream in fileData.Values)
+        {
+            stream.Dispose();
+        }
+        fileData.Clear();
+    }
+}

@@ -1,0 +1,164 @@
+@page "/excel/slicer"
+@inject Microsoft.JSInterop.IJSRuntime JS
+@inject HttpClient Http
+@using System.IO;
+
+@using Syncfusion.Blazor.Buttons
+@using Syncfusion.Blazor.DropDowns
+@*Hidden:Lines*@
+
+@using BlazorDemos.Data.FileFormats.XlsIO
+
+@*End:Hidden*@
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@inject NavigationManager NavigationManager
+
+
+@*End:Hidden*@
+
+<SampleDescription>
+  <p>This sample shows how to create and use slicers in table and pivot table.</p>  
+</SampleDescription>
+<ActionDescription>
+    <p>Slicers are UI filters that help to display only specific data based on the selection criteria. It provides easy and simple UI options to enable/disable the filters in a table or pivot table.</p>
+<p style='display: block'><b>Features:</b></p>
+<ul>
+<li>Create slicers and filter table or pivot table data.</li>
+<li>Format slicer with built-in styles.</li>
+</ul> 
+</ActionDescription>
+
+<div class="control-section">
+    <p style="font-weight:normal">Click the "Input Template" button to view the input Excel document and click the "Create Document" button to view the output Excel document. Please note that the Microsoft Excel viewer or Microsoft Excel is required to view the Excel document.</p> 
+        <table>
+            <tr>
+                <td style="padding-right:24px;"><b>Create slicer for</b></td>
+                <td style="padding-right:20px;">
+                    <SfRadioButton TChecked="string" Label="Table" Name="SlicerType" Value="Table" @bind-Checked="@SlicerType"></SfRadioButton>
+                </td>
+                <td>
+                    <SfRadioButton TChecked="string" Label="Pivot Table" Name="SlicerType" Value="PivotTable" @bind-Checked="@SlicerType"></SfRadioButton>
+                </td>
+            </tr>
+        </table>
+        <p style="font-weight:normal;margin-top:14px;">@(IsPivot ? "Choose the pivot fields to create slicers." : "Choose the columns to create slicers.")</p>
+        <div class="dropdown-control">
+            <table>
+                <tr>
+                    <td>
+                        <h5 class="row" style="font-size:14px">Slicer 1 @(IsPivot ? "field" : "column")</h5>
+                    </td>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                    <td>
+                        <div class="drop-control" style="margin-left:4px; width:130px">
+                            <SfDropDownList TItem="string" TValue="string" PopupHeight="100px" @bind-Value="@DropVal1" DataSource="@Columns">
+                            </SfDropDownList>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <h5 class="row" style="font-size:14px">Slicer 2 @(IsPivot ? "field" : "column")</h5>
+                    </td>
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td>
+                    <td>
+                        <div class="drop-control" style="margin-left:4px; width:130px">
+                            <SfDropDownList TItem="string" TValue="string" PopupHeight="100px" @bind-Value="@DropVal2" DataSource="@Columns">
+                            </SfDropDownList>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <table>            
+            <tr>                
+                <td colspan="4">
+                    <br />
+                    <div class="button-section">
+                        <div id="button-control">
+                            <div class="row">
+                                <div>
+                                    <SfButton @onclick="InputTemplate">Input Template</SfButton>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                    <SfButton @onclick="CreateDocument">Create Document</SfButton>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+   
+</div>
+
+<style>
+    .control-section .row {
+        margin: 10px 0;
+    }
+</style>
+
+@code {
+    MemoryStream excelStream;
+    string button = string.Empty;
+      
+    private string slicerType = "Table";
+    public string SlicerType
+    {
+        get => slicerType;
+        set
+        {
+            if (slicerType == value || value == null)
+                return;
+            slicerType = value;
+            // Switch the field list and reset the default selections for the chosen type
+            Columns = IsPivot ? PivotFields : TableColumns;
+            DropVal1 = Columns[0];
+            DropVal2 = Columns[2];
+        }
+    }
+    public string DropVal1 { get; set; } = "Requester";
+    public string DropVal2 { get; set; } = "Status";
+
+    private bool IsPivot => SlicerType == "PivotTable";
+    private readonly List<string> TableColumns = new List<string>() { "Requester", "Assignee", "Status" };
+    private readonly List<string> PivotFields = new List<string>() { "Region", "Employee", "Item" };
+    private List<string> Columns = new List<string>() { "Requester", "Assignee", "Status" };
+
+    //Hidden:Lines
+    
+
+    Dictionary<string, MemoryStream> fileData = new Dictionary<string, MemoryStream>();
+
+    
+    //End:Hidden
+
+    /// <summary>
+    /// Download the Excel document
+    /// </summary>
+    public async Task CreateDocument(MouseEventArgs args)
+    {
+        string fileDataPath = NavigationManager.BaseUri + SampleService.WebAssetsPath;
+        byte[] data = await Http.GetByteArrayAsync(fileDataPath + (IsPivot ? "data/xlsio/pivot-table.xlsx" : "data/xlsio/table-slicer.xlsx"));
+        fileData.Add(IsPivot ? "pivot-table.xlsx" : "table-slicer.xlsx", new MemoryStream(data));
+        SlicerService service = new SlicerService(fileData);
+        button = "Create Document";
+        excelStream = service.SlicerXlsIO(button, DropVal1, DropVal2, IsPivot);
+        service.Close();
+        await JS.SaveAs(IsPivot ? "Pivot Slicer.xlsx" : "Table Slicer.xlsx", excelStream.ToArray());
+    }
+    /// <summary>
+    /// Download the Excel document
+    /// </summary>
+    public async Task InputTemplate(MouseEventArgs args)
+    {
+        string fileDataPath = NavigationManager.BaseUri + SampleService.WebAssetsPath;
+        byte[] data = await Http.GetByteArrayAsync(fileDataPath + (IsPivot ? "data/xlsio/pivot-table.xlsx" : "data/xlsio/table-slicer.xlsx"));
+        fileData.Add(IsPivot ? "pivot-table.xlsx" : "table-slicer.xlsx", new MemoryStream(data));
+        SlicerService service = new SlicerService(fileData);
+        button = "Input Template";
+        excelStream = service.SlicerXlsIO(button, DropVal1, DropVal2, IsPivot);
+        service.Close();
+        await JS.SaveAs("Input Template.xlsx", excelStream.ToArray());
+    }
+   
+}

@@ -1,0 +1,198 @@
+@page "/word/html-to-word"
+@inject Microsoft.JSInterop.IJSRuntime JS
+@using System.IO
+@using Microsoft.AspNetCore.Components.Forms
+@using Syncfusion.Blazor.Buttons
+@using BlazorDemos.Data.DocumentProcessing.Word
+@inject HttpClient Http
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@inject NavigationManager NavigationManager
+
+
+@*End:Hidden*@
+
+<SampleDescription>
+    <p style="font-size:16px">This sample demonstrates how to convert an HTML file or MHTML file to a Word document using .NET Word Library (DocIO).</p>
+</SampleDescription>
+<ActionDescription>
+    <p style="font-size:16px">The .NET Word Library (DocIO) supports converting HTML and MHTML files to Word documents and vice versa.</p>
+    <p><ul style="font-size:16px"><li>Import HTML or MHTML files and generate Word documents with preserved structure and formatting.</li><li>Insert HTML snippets into existing Word document at specific positions.</li><li>Retrieve images from local, online, or cloud sources using event handler.</li></ul></p>
+    <p style="font-size:16px">More information about HTML to Word conversion and vice versa can be found in this <a href="https://help.syncfusion.com/document-processing/word/word-library/net/html" aria-label="documentation section">documentation</a> section.</p>
+</ActionDescription>
+
+    <div class="control-section">
+    <p style="font-size:16px">Choose an HTML file or MHTML file, or use the default HTML file, and click the button to convert it to a Word document using the .NET Word Library (DocIO). Please note that Microsoft Word Viewer or Microsoft Word is required to view the resultant Word document.</p>
+
+        <div class="file-upload-section">
+            <InputFile id="html-file" class="hidden-file-input" OnChange="OnInputFileChange" accept=".html,.htm,.mhtml,.mht" />
+            <label class="choose-file-button e-control e-btn" for="html-file">Choose File</label>
+            <input type="text" class="e-input selected-file-name" readonly value="@selectedFileName" aria-label="Selected file name" />
+        </div>
+
+        <table>
+            <tr>
+                <td colspan="4">
+                    <div class="button-section">
+                        <div id="button-control">
+                            <div class="row">
+                                <div>
+                                    <SfButton @onclick="ViewTemplate">View Template</SfButton>
+                                    <SfButton @onclick="GenerateDocument">Convert To Word</SfButton>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger" role="alert" style="margin-top:10px;">
+                @errorMessage
+            </div>
+        }
+    </div>
+
+<style>
+    .file-upload-section {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    .hidden-file-input {
+        height: 1px;
+        opacity: 0;
+        position: absolute;
+        width: 1px;
+    }
+
+    .choose-file-button {
+        cursor: pointer;
+        display: inline-flex;
+        margin: 0;
+    }
+
+    .choose-file-button:focus-within,
+    .hidden-file-input:focus + .choose-file-button {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+
+    .selected-file-name {
+        max-width: 320px;
+    }
+
+    .control-section .row {
+        margin: 10px 0;
+    }
+</style>
+
+@code {
+    MemoryStream? documentStream;
+    //Hidden:Lines
+    
+    Dictionary<string, MemoryStream> fileData = new Dictionary<string, MemoryStream>();
+    
+    //End:Hidden
+    private const string defaultFileName = "html-to-word.html";
+    private const long maxFileSize = 10 * 1024 * 1024;
+    private string selectedFileName = defaultFileName;
+    private string? uploadedFileName;
+    private string errorMessage = string.Empty;
+
+    private static bool IsHtmlOrMhtml(string fileName)
+    {
+        string extension = Path.GetExtension(fileName).ToLowerInvariant();
+        return extension == ".html" || extension == ".htm" || extension == ".mhtml" || extension == ".mht";
+    }
+
+    /// <summary>
+    /// Read the HTML or MHTML file chosen by the user
+    /// </summary>
+    private async Task OnInputFileChange(InputFileChangeEventArgs args)
+    {
+        errorMessage = string.Empty;
+        ClearFileData();
+        uploadedFileName = null;
+        IBrowserFile file = args.File;
+        selectedFileName = file.Name;
+        if (!IsHtmlOrMhtml(file.Name))
+        {
+            errorMessage = "Please choose HTML or MHTML format document to convert to Word";
+            return;
+        }
+        if (file.Size > maxFileSize)
+        {
+            errorMessage = "The selected file exceeds the maximum allowed size of 10 MB.";
+            selectedFileName = defaultFileName;
+            return;
+        }
+        MemoryStream stream = new MemoryStream();
+        await file.OpenReadStream(maxAllowedSize: maxFileSize).CopyToAsync(stream);
+        stream.Position = 0;
+        fileData.Add(file.Name, stream);
+        uploadedFileName = file.Name;
+    }
+
+    /// <summary>
+    /// Convert HTML or MHTML file to Word document
+    /// </summary>
+    public async Task GenerateDocument(MouseEventArgs args)
+    {
+        if (!IsHtmlOrMhtml(selectedFileName))
+        {
+            errorMessage = "Please choose HTML or MHTML format document to convert to Word";
+            return;
+        }
+        errorMessage = string.Empty;
+        try
+        {
+            await LoadTemplate();
+            string inputName = uploadedFileName ?? defaultFileName;
+            HTMLToWordService service = new HTMLToWordService(fileData);
+            documentStream = service.HTMLToWord("Convert To Word", inputName);
+            await JS.SaveAs(Path.GetFileNameWithoutExtension(inputName) + ".docx", documentStream.ToArray());
+        }
+        catch (Exception)
+        {
+            errorMessage = "The input document could not be processed. Could you please email the document to support@syncfusion.com for troubleshooting.";
+        }
+    }
+    /// <summary>
+    /// Create and download the template HTML file
+    /// </summary>
+    public async Task ViewTemplate(MouseEventArgs args)
+    {
+        errorMessage = string.Empty;
+        await LoadTemplate();
+        HTMLToWordService service = new HTMLToWordService(fileData);
+        documentStream = service.HTMLToWord("View Template", defaultFileName);
+        await JS.SaveAs("HTMLToWord.html", documentStream.ToArray());
+    }
+    /// <summary>
+    /// Load the template document
+    /// </summary>
+    public async Task LoadTemplate()
+    {
+        if (fileData != null && !fileData.ContainsKey(defaultFileName) && SampleService?.WebAssetsPath != null)
+        {
+            string fileDataPath = NavigationManager.BaseUri + SampleService.WebAssetsPath;
+            byte[] data = await Http.GetByteArrayAsync(fileDataPath + "data/word/" + defaultFileName);
+            fileData.Add(defaultFileName, new MemoryStream(data));
+        }
+    }
+
+    private void ClearFileData()
+    {
+        foreach (MemoryStream stream in fileData.Values)
+        {
+            stream.Dispose();
+        }
+        fileData.Clear();
+    }
+}

@@ -94,4 +94,4 @@ The Syncfusion license that contains the terms and conditions can be found at
 * [Blazor Live Demos - Web app(InteractiveMode Auto) demos](https://blazor.syncfusion.com/webapp/demos/)
 * [Blazor Playground](https://blazorplayground.syncfusion.com/)
 * [Blazor Smart/AI Samples](https://github.com/syncfusion/smart-ai-samples) 
-<p>Copyright © 2001-2026 Syncfusion, Inc. Updated on 2026-11-20 at precisely 05:14:32 EST.</p> 
+<p>Copyright © 2001-2026 Syncfusion, Inc. Updated on 2026-12-18 at precisely 10:45:59 EST.</p> 

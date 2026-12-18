@@ -1,0 +1,130 @@
+@page "/word/word-to-epub"
+@inject Microsoft.JSInterop.IJSRuntime JS
+@using System.IO
+@using Microsoft.AspNetCore.Components.Forms
+@using Syncfusion.Blazor.Buttons
+@using BlazorDemos.Data.DocumentProcessing.Word
+@*Hidden:Lines*@
+@inherits SampleBaseComponent
+@*End:Hidden*@
+
+<SampleDescription>
+    <p style="font-size:16px">This sample demonstrates how to convert a Word document to EPUB using .NET Word Library (DocIO).</p>
+</SampleDescription>
+<ActionDescription>
+    <p style="font-size:16px">The .NET Word Library (DocIO) supports converting Word documents to EPUB, a widely used e-book format.</p>
+    <p><ul style="font-size:16px"><li>Convert existing Word documents, or documents created using DocIO, to EPUB.</li><li>Read the generated EPUB in any e-book reader.</li></ul></p>
+    <p style="font-size:16px">More information about Word to EPUB conversion can be found in this <a href="https://help.syncfusion.com/document-processing/word/conversions/word-to-epub-conversion" aria-label="documentation section">documentation</a> section.</p>
+</ActionDescription>
+
+<div class="control-section">
+    <p style="font-size:16px">Browse a Word document and then click the button to convert it to an EPUB document using the .NET Word Library (DocIO).</p>
+
+    <div class="file-upload-section">
+        <label for="word-file" style="font-size:16px">Select Document :</label>
+        <InputFile id="word-file" OnChange="OnInputFileChange" accept=".doc,.docx,.rtf,.dot,.dotm,.dotx,.docm,.xml" />
+    </div>
+
+    <div class="button-section">
+        <div id="button-control">
+            <div class="row">
+                <div>
+                    <SfButton @onclick="ConvertToEPUB">Convert to EPUB</SfButton>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert" style="margin-top:10px;">
+            @errorMessage
+        </div>
+    }
+</div>
+
+<style>
+    .file-upload-section {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    .control-section .row {
+        margin: 10px 0;
+    }
+</style>
+
+@code {
+    //Hidden:Lines
+    private readonly Dictionary<string, MemoryStream> fileData = new Dictionary<string, MemoryStream>();
+    //End:Hidden
+    private static readonly string[] supportedExtensions = { ".doc", ".docx", ".rtf", ".dot", ".dotm", ".dotx", ".docm", ".xml" };
+    private const long maxFileSize = 10 * 1024 * 1024;
+    private string? uploadedFileName;
+    private string errorMessage = string.Empty;
+
+    /// <summary>
+    /// Read the Word document chosen by the user
+    /// </summary>
+    private async Task OnInputFileChange(InputFileChangeEventArgs args)
+    {
+        errorMessage = string.Empty;
+        ClearFileData();
+        uploadedFileName = null;
+        IBrowserFile file = args.File;
+        if (!supportedExtensions.Contains(Path.GetExtension(file.Name).ToLowerInvariant()))
+        {
+            errorMessage = "Please choose Word format document to convert to EPUB";
+            return;
+        }
+        if (file.Size > maxFileSize)
+        {
+            errorMessage = "The selected file exceeds the maximum allowed size of 10 MB.";
+            return;
+        }
+        MemoryStream stream = new MemoryStream();
+        await file.OpenReadStream(maxAllowedSize: maxFileSize).CopyToAsync(stream);
+        stream.Position = 0;
+        fileData.Add(file.Name, stream);
+        uploadedFileName = file.Name;
+    }
+
+    /// <summary>
+    /// Convert the Word document to EPUB and download it
+    /// </summary>
+    public async Task ConvertToEPUB(MouseEventArgs args)
+    {
+        if (uploadedFileName == null)
+        {
+            //Keep the wrong file type message, if the chosen file was rejected
+            if (string.IsNullOrEmpty(errorMessage))
+            {
+                errorMessage = "Browse a Word document and then click the button to convert as an EPUB document";
+            }
+            return;
+        }
+        errorMessage = string.Empty;
+        try
+        {
+            WordToEPUBService service = new WordToEPUBService(fileData);
+            using MemoryStream documentStream = service.WordToEPUB(uploadedFileName);
+            await JS.SaveAs(Path.GetFileNameWithoutExtension(uploadedFileName) + ".epub", documentStream.ToArray());
+        }
+        catch (Exception)
+        {
+            errorMessage = "The input document could not be processed. Could you please email the document to support@syncfusion.com for troubleshooting.";
+        }
+    }
+
+    private void ClearFileData()
+    {
+        foreach (MemoryStream stream in fileData.Values)
+        {
+            stream.Dispose();
+        }
+        fileData.Clear();
+    }
+}
